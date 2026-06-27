@@ -1,0 +1,1432 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>LegalOS - Relatório estruturado de análise</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #070d18;
+      --panel: #101a2b;
+      --panel-2: #0c1423;
+      --panel-3: #152238;
+      --line: rgba(148, 163, 184, .22);
+      --line-strong: rgba(203, 213, 225, .38);
+      --ink: #f8fafc;
+      --muted: #a8b3c2;
+      --soft: #d8e0ea;
+      --gold: #d6a84f;
+      --blue: #3b82f6;
+      --green: #22c55e;
+      --red: #ef4444;
+      --orange: #f59e0b;
+      --radius: 8px;
+      --shadow: 0 18px 44px rgba(0, 0, 0, .25);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: var(--bg);
+      color: var(--ink);
+    }
+
+    button, input, select, textarea {
+      font: inherit;
+    }
+
+    a {
+      color: #bfdbfe;
+    }
+
+    .report-shell {
+      display: grid;
+      grid-template-columns: 320px minmax(0, 1fr);
+      min-height: 100vh;
+    }
+
+    .report-sidebar {
+      position: sticky;
+      top: 0;
+      align-self: start;
+      height: 100vh;
+      overflow: auto;
+      background: #0f1722;
+      border-right: 1px solid rgba(255,255,255,.08);
+      padding: 18px 14px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 8px 8px 18px;
+    }
+
+    .brand-mark {
+      display: grid;
+      place-items: center;
+      width: 40px;
+      height: 40px;
+      border-radius: var(--radius);
+      background: var(--gold);
+      color: #111827;
+      font-weight: 900;
+    }
+
+    .brand strong { display: block; font-size: 18px; }
+    .brand small { color: var(--muted); }
+
+    .side-section {
+      border: 1px solid #243449;
+      border-radius: var(--radius);
+      padding: 12px;
+      background: #111c2a;
+      margin-bottom: 12px;
+    }
+
+    .side-section h2 {
+      margin: 0 0 10px;
+      font-size: 13px;
+      letter-spacing: 0;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    .field {
+      display: grid;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+
+    .field label {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .field input,
+    .field select,
+    .field textarea {
+      width: 100%;
+      min-height: 40px;
+      border: 1px solid #2a3a50;
+      border-radius: var(--radius);
+      background: #162233;
+      color: #fff;
+      padding: 0 10px;
+    }
+
+    .field textarea {
+      min-height: 132px;
+      padding: 10px;
+      resize: vertical;
+      line-height: 1.45;
+    }
+
+    .check-row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      color: var(--soft);
+      font-size: 13px;
+      margin: 8px 0;
+    }
+
+    .check-row input {
+      width: 16px;
+      height: 16px;
+      accent-color: var(--gold);
+    }
+
+    .side-actions {
+      display: grid;
+      gap: 8px;
+    }
+
+    .button,
+    .ghost-button,
+    .primary-button {
+      min-height: 40px;
+      border-radius: var(--radius);
+      border: 1px solid var(--line-strong);
+      padding: 0 12px;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      color: var(--ink);
+      background: var(--panel-3);
+      font-weight: 700;
+    }
+
+    .primary-button {
+      background: var(--blue);
+      border-color: var(--blue);
+    }
+
+    .ghost-button {
+      background: transparent;
+    }
+
+    .report-main {
+      min-width: 0;
+      padding: 22px;
+      display: grid;
+      gap: 16px;
+    }
+
+    .report-hero {
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: linear-gradient(180deg, #121d31 0%, #0b1220 100%);
+      padding: 22px;
+      box-shadow: var(--shadow);
+    }
+
+    .kicker {
+      color: var(--gold);
+      font-size: 12px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0;
+    }
+
+    h1 {
+      margin: 6px 0 8px;
+      font-size: clamp(28px, 4vw, 44px);
+      line-height: 1.05;
+      letter-spacing: 0;
+    }
+
+    .lead {
+      max-width: 980px;
+      color: var(--soft);
+      line-height: 1.55;
+      font-size: 16px;
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 18px;
+    }
+
+    .meta-line {
+      color: var(--muted);
+      font-size: 12px;
+      margin-top: 12px;
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(6, minmax(120px, 1fr));
+      gap: 10px;
+    }
+
+    .kpi {
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: var(--panel);
+      padding: 14px;
+    }
+
+    .kpi strong {
+      display: block;
+      font-size: 28px;
+      line-height: 1;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .kpi span {
+      display: block;
+      margin-top: 6px;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .report-section {
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: var(--panel);
+      padding: 18px;
+      display: grid;
+      gap: 14px;
+    }
+
+    .section-head {
+      display: flex;
+      align-items: start;
+      justify-content: space-between;
+      gap: 16px;
+      border-bottom: 1px solid var(--line);
+      padding-bottom: 12px;
+    }
+
+    .section-head h2 {
+      margin: 0;
+      font-size: 20px;
+      letter-spacing: 0;
+    }
+
+    .section-head p {
+      margin: 5px 0 0;
+      color: var(--muted);
+      line-height: 1.45;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      min-height: 28px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      padding: 0 10px;
+      color: var(--soft);
+      background: #0b1220;
+      font-size: 12px;
+      white-space: nowrap;
+    }
+
+    .narrative {
+      display: grid;
+      gap: 12px;
+      max-width: 1060px;
+    }
+
+    .narrative p {
+      margin: 0;
+      color: var(--soft);
+      line-height: 1.62;
+    }
+
+    .callout {
+      border: 1px solid rgba(214, 168, 79, .42);
+      border-left: 4px solid var(--gold);
+      border-radius: var(--radius);
+      background: rgba(214, 168, 79, .08);
+      padding: 12px;
+      color: #f7e5bb;
+      line-height: 1.45;
+    }
+
+    .matrix {
+      display: grid;
+      gap: 10px;
+    }
+
+    .matrix-row {
+      display: grid;
+      grid-template-columns: 220px minmax(0, 1fr) minmax(0, 1fr) 160px;
+      gap: 12px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 12px;
+      background: var(--panel-2);
+    }
+
+    .matrix-row strong {
+      color: var(--ink);
+    }
+
+    .matrix-row p {
+      margin: 4px 0 0;
+      color: var(--muted);
+      line-height: 1.42;
+      font-size: 13px;
+    }
+
+    .status {
+      justify-self: start;
+      align-self: start;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      padding: 5px 10px;
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--soft);
+    }
+
+    .status.ok { border-color: rgba(34,197,94,.45); color: #bbf7d0; }
+    .status.warn { border-color: rgba(245,158,11,.45); color: #fed7aa; }
+    .status.risk { border-color: rgba(239,68,68,.45); color: #fecaca; }
+
+    .figure-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .figure {
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: var(--panel-2);
+      padding: 14px;
+    }
+
+    .figure h3 {
+      margin: 0 0 4px;
+      font-size: 15px;
+    }
+
+    .figure p {
+      margin: 0 0 12px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .bar-row {
+      display: grid;
+      grid-template-columns: 130px minmax(0, 1fr) 54px;
+      gap: 10px;
+      align-items: center;
+      margin: 8px 0;
+      font-size: 13px;
+    }
+
+    .bar-track {
+      height: 12px;
+      border-radius: 999px;
+      background: #0b1220;
+      overflow: hidden;
+      border: 1px solid var(--line);
+    }
+
+    .bar-fill {
+      height: 100%;
+      min-width: 2px;
+      background: var(--blue);
+    }
+
+    .bar-fill.p1 { background: var(--red); }
+    .bar-fill.p2 { background: var(--orange); }
+    .bar-fill.p3 { background: var(--blue); }
+    .bar-fill.good { background: var(--green); }
+    .bar-fill.gold { background: var(--gold); }
+
+    .module-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .module-card,
+    .issue-card,
+    .manual-card {
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: var(--panel-2);
+      padding: 12px;
+    }
+
+    .module-card strong,
+    .issue-card strong,
+    .manual-card strong {
+      display: block;
+      color: var(--ink);
+      line-height: 1.25;
+    }
+
+    .module-card small,
+    .issue-card small,
+    .manual-card small {
+      display: block;
+      margin-top: 6px;
+      color: var(--muted);
+      line-height: 1.35;
+    }
+
+    .module-score {
+      margin-top: 10px;
+      height: 8px;
+      border-radius: 999px;
+      background: #0b1220;
+      overflow: hidden;
+      border: 1px solid var(--line);
+    }
+
+    .module-score span {
+      display: block;
+      height: 100%;
+      background: var(--gold);
+    }
+
+    .issue-list,
+    .manual-list {
+      display: grid;
+      gap: 10px;
+    }
+
+    .issue-card {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 14px;
+      align-items: start;
+    }
+
+    .issue-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin: 8px 0;
+    }
+
+    .severity {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 34px;
+      min-height: 24px;
+      border-radius: 999px;
+      background: var(--panel-3);
+      color: var(--ink);
+      font-size: 12px;
+      font-weight: 900;
+    }
+
+    .severity.P1 { background: rgba(239,68,68,.18); color: #fecaca; }
+    .severity.P2 { background: rgba(245,158,11,.16); color: #fed7aa; }
+    .severity.P3 { background: rgba(59,130,246,.17); color: #bfdbfe; }
+
+    .recommendation {
+      margin-top: 8px;
+      color: var(--soft);
+      line-height: 1.45;
+      font-size: 13px;
+    }
+
+    .details-table {
+      width: 100%;
+      border-collapse: collapse;
+      overflow: hidden;
+      border-radius: var(--radius);
+      border: 1px solid var(--line);
+    }
+
+    .details-table th,
+    .details-table td {
+      border-bottom: 1px solid var(--line);
+      padding: 10px;
+      text-align: left;
+      vertical-align: top;
+      font-size: 13px;
+    }
+
+    .details-table th {
+      color: var(--muted);
+      background: #0b1220;
+      position: sticky;
+      top: 0;
+      z-index: 1;
+    }
+
+    .details-table tr:hover td {
+      background: rgba(59, 130, 246, .07);
+    }
+
+    .note-editor {
+      display: grid;
+      gap: 10px;
+    }
+
+    .note-editor textarea {
+      width: 100%;
+      min-height: 160px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: #0b1220;
+      color: var(--ink);
+      padding: 12px;
+      resize: vertical;
+      line-height: 1.55;
+    }
+
+    .empty {
+      border: 1px dashed var(--line-strong);
+      border-radius: var(--radius);
+      color: var(--muted);
+      padding: 14px;
+      background: rgba(255,255,255,.02);
+    }
+
+    .print-only { display: none; }
+
+    @media (max-width: 1180px) {
+      .report-shell { grid-template-columns: 1fr; }
+      .report-sidebar {
+        position: static;
+        height: auto;
+      }
+      .kpi-grid { grid-template-columns: repeat(3, 1fr); }
+      .module-grid { grid-template-columns: repeat(2, 1fr); }
+      .matrix-row { grid-template-columns: 1fr; }
+      .figure-grid { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 720px) {
+      .report-main { padding: 12px; }
+      .report-hero { padding: 16px; }
+      .kpi-grid,
+      .module-grid { grid-template-columns: 1fr; }
+      .issue-card { grid-template-columns: 1fr; }
+      .details-table th:nth-child(4),
+      .details-table td:nth-child(4) { display: none; }
+    }
+
+    @media print {
+      :root { color-scheme: light; }
+      body { background: #fff; color: #111827; }
+      .report-shell { display: block; }
+      .report-sidebar,
+      .hero-actions,
+      .side-actions,
+      .no-print { display: none !important; }
+      .report-main { padding: 0; display: block; }
+      .report-hero,
+      .report-section,
+      .figure,
+      .module-card,
+      .issue-card,
+      .manual-card,
+      .matrix-row {
+        box-shadow: none;
+        background: #fff;
+        color: #111827;
+        break-inside: avoid;
+      }
+      .lead,
+      .narrative p,
+      .section-head p,
+      .matrix-row p,
+      .issue-card small,
+      .manual-card small { color: #374151; }
+      .print-only { display: block; }
+    }
+  </style>
+</head>
+<body>
+  <div class="report-shell">
+    <aside class="report-sidebar no-print" aria-label="Filtros do relatório">
+      <div class="brand">
+        <span class="brand-mark">L</span>
+        <div>
+          <strong>LegalOS</strong>
+          <small>Relatório estruturado</small>
+        </div>
+      </div>
+
+      <section class="side-section">
+        <h2>Filtros</h2>
+        <div class="field">
+          <label for="q">Buscar</label>
+          <input id="q" type="search" placeholder="Tela, módulo, slug ou achado">
+        </div>
+        <div class="field">
+          <label for="moduleFilter">Módulo</label>
+          <select id="moduleFilter">
+            <option value="">Todos os módulos</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="severityFilter">Prioridade</label>
+          <select id="severityFilter">
+            <option value="">Todas</option>
+            <option value="P1">P1 - Alta</option>
+            <option value="P2">P2 - Média</option>
+            <option value="P3">P3 - Baixa</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="categoryFilter">Categoria</label>
+          <select id="categoryFilter">
+            <option value="">Todas</option>
+          </select>
+        </div>
+        <label class="check-row">
+          <input id="onlyManual" type="checkbox">
+          <span>Somente telas com seus apontamentos</span>
+        </label>
+        <label class="check-row">
+          <input id="onlyProduct" type="checkbox" checked>
+          <span>Priorizar falhas de produto/dossiê</span>
+        </label>
+      </section>
+
+      <section class="side-section">
+        <h2>Ações</h2>
+        <div class="side-actions">
+          <a class="button" href="index.html">Voltar ao revisor</a>
+          <a class="button" href="auditoria.html">Tabela de auditoria</a>
+          <button id="printReport" class="ghost-button" type="button">Imprimir / PDF</button>
+          <button id="exportMarkdown" class="primary-button" type="button">Exportar Markdown</button>
+        </div>
+      </section>
+
+      <section class="side-section">
+        <h2>Como usar</h2>
+        <p style="margin:0;color:var(--muted);line-height:1.45;font-size:13px">
+          Revise primeiro o sumário, depois abra os exemplos críticos. Seus apontamentos feitos no revisor aparecem aqui automaticamente.
+        </p>
+      </section>
+    </aside>
+
+    <main class="report-main">
+      <header class="report-hero">
+        <span class="kicker">Relatório vivo de qualidade</span>
+        <h1>Análise estruturada do mockup LegalOS</h1>
+        <p class="lead">
+          Este relatório cruza o dossiê aprovado, a auditoria automática das 171 telas e os apontamentos manuais salvos no revisor. A finalidade é separar problema visual simples de falha de produto, fluxo, botão, fidelidade ao dossiê e usabilidade real.
+        </p>
+        <div class="hero-actions">
+          <a class="primary-button" href="index.html">Abrir revisor navegável</a>
+          <a class="button" href="auditoria.html">Ver auditoria completa</a>
+          <button class="ghost-button" type="button" id="scrollIssues">Ir para achados</button>
+        </div>
+        <p class="meta-line" id="generatedMeta">Carregando dados da auditoria...</p>
+      </header>
+
+      <section class="kpi-grid" id="summaryCards" aria-label="Resumo numérico"></section>
+
+      <section class="report-section" id="sumario">
+        <div class="section-head">
+          <div>
+            <h2>Sumário executivo</h2>
+            <p>Leitura consolidada do estado atual do mockup.</p>
+          </div>
+          <span class="pill" id="executiveStatus">Em análise</span>
+        </div>
+        <div class="narrative" id="executiveNarrative"></div>
+      </section>
+
+      <section class="report-section" id="dossie">
+        <div class="section-head">
+          <div>
+            <h2>Dossiê versus mockup gerado</h2>
+            <p>Critérios principais que devem orientar a correção das telas.</p>
+          </div>
+          <span class="pill">Base: dossiê master v3</span>
+        </div>
+        <div class="matrix" id="dossierMatrix"></div>
+      </section>
+
+      <section class="report-section" id="figuras">
+        <div class="section-head">
+          <div>
+            <h2>Figuras de diagnóstico</h2>
+            <p>Gráficos simples para enxergar onde o mockup está bom e onde exige correção.</p>
+          </div>
+          <span class="pill">Dinâmico</span>
+        </div>
+        <div class="figure-grid">
+          <article class="figure">
+            <h3>Figura 1 - Severidade dos achados</h3>
+            <p>Distribuição por prioridade automática.</p>
+            <div id="severityBars"></div>
+          </article>
+          <article class="figure">
+            <h3>Figura 2 - Categorias de falha</h3>
+            <p>Onde a correção deve concentrar energia.</p>
+            <div id="categoryBars"></div>
+          </article>
+        </div>
+      </section>
+
+      <section class="report-section" id="nota">
+        <div class="section-head">
+          <div>
+            <h2>Relato geral do usuário</h2>
+            <p>Espaço para sua conclusão geral sobre o lote de telas. Fica salvo neste navegador.</p>
+          </div>
+          <span class="pill" id="noteSavedState">Não salvo</span>
+        </div>
+        <div class="note-editor">
+          <textarea id="reportNote" maxlength="30000" placeholder="Ex.: o visual geral agrada, mas faltam telas intermediárias; o dashboard e a área de trabalho estão parecidos demais; os botões precisam abrir janelas pequenas, painéis ou telas simuladas; determinadas telas ficaram genéricas em relação ao dossiê..."></textarea>
+          <div class="hero-actions">
+            <button id="saveReportNote" class="primary-button" type="button">Salvar relato geral</button>
+            <span class="pill" id="reportNoteCounter">0/30000</span>
+          </div>
+        </div>
+      </section>
+
+      <section class="report-section" id="modulos">
+        <div class="section-head">
+          <div>
+            <h2>Leitura por módulo</h2>
+            <p>Resumo de qualidade e risco por área funcional do sistema.</p>
+          </div>
+          <span class="pill" id="moduleCount">0 módulos</span>
+        </div>
+        <div class="module-grid" id="moduleGrid"></div>
+      </section>
+
+      <section class="report-section" id="achados">
+        <div class="section-head">
+          <div>
+            <h2>Achados principais</h2>
+            <p>Exemplos concretos para orientar correções, prompts individuais ou backlog de frontend.</p>
+          </div>
+          <span class="pill" id="filteredCount">0 achados</span>
+        </div>
+        <div class="issue-list" id="issueList"></div>
+      </section>
+
+      <section class="report-section" id="manual">
+        <div class="section-head">
+          <div>
+            <h2>Apontamentos manuais e decisões</h2>
+            <p>O que você ou a equipe registraram no revisor, mais as decisões sobre os achados automáticos.</p>
+          </div>
+          <span class="pill" id="manualCount">0 registros</span>
+        </div>
+        <div class="manual-list" id="manualList"></div>
+      </section>
+
+      <section class="report-section" id="plano">
+        <div class="section-head">
+          <div>
+            <h2>Plano recomendado de correção</h2>
+            <p>Ordem prática para transformar os mockups em um frontend confiável.</p>
+          </div>
+          <span class="pill">Próxima etapa</span>
+        </div>
+        <div class="narrative" id="correctionPlan"></div>
+      </section>
+
+      <section class="report-section" id="detalhe">
+        <div class="section-head">
+          <div>
+            <h2>Tabela detalhada</h2>
+            <p>Lista filtrável de telas e notas para inspeção fina.</p>
+          </div>
+          <span class="pill" id="tableCount">0 telas</span>
+        </div>
+        <div style="overflow:auto;max-height:620px">
+          <table class="details-table">
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Tela</th>
+                <th>Módulo</th>
+                <th>Nota</th>
+                <th>Achados</th>
+                <th>Abrir</th>
+              </tr>
+            </thead>
+            <tbody id="detailsRows"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <p class="print-only">Relatório gerado localmente no revisor de mockups LegalOS.</p>
+    </main>
+  </div>
+
+  <script src="assets/legalos-screens.js?v=20260622-9"></script>
+  <script src="assets/audit-results.js?v=20260622-9"></script>
+  <script>
+    const screens = window.LEGALOS_SCREENS || [];
+    const auditResults = window.LEGALOS_AUDIT_RESULTS || { results: [], summary: { totals: {}, byModule: {} } };
+    const auditBySlug = new Map((auditResults.results || []).map((item) => [item.slug, item]));
+    const storageKeys = {
+      reviews: 'legalosMockupReviews',
+      decisions: 'legalosMockupAuditDecisions',
+      reportNote: 'legalosStructuredReportNote',
+    };
+    const els = {
+      q: document.getElementById('q'),
+      moduleFilter: document.getElementById('moduleFilter'),
+      severityFilter: document.getElementById('severityFilter'),
+      categoryFilter: document.getElementById('categoryFilter'),
+      onlyManual: document.getElementById('onlyManual'),
+      onlyProduct: document.getElementById('onlyProduct'),
+      generatedMeta: document.getElementById('generatedMeta'),
+      summaryCards: document.getElementById('summaryCards'),
+      executiveStatus: document.getElementById('executiveStatus'),
+      executiveNarrative: document.getElementById('executiveNarrative'),
+      dossierMatrix: document.getElementById('dossierMatrix'),
+      severityBars: document.getElementById('severityBars'),
+      categoryBars: document.getElementById('categoryBars'),
+      reportNote: document.getElementById('reportNote'),
+      reportNoteCounter: document.getElementById('reportNoteCounter'),
+      saveReportNote: document.getElementById('saveReportNote'),
+      noteSavedState: document.getElementById('noteSavedState'),
+      moduleCount: document.getElementById('moduleCount'),
+      moduleGrid: document.getElementById('moduleGrid'),
+      filteredCount: document.getElementById('filteredCount'),
+      issueList: document.getElementById('issueList'),
+      manualCount: document.getElementById('manualCount'),
+      manualList: document.getElementById('manualList'),
+      correctionPlan: document.getElementById('correctionPlan'),
+      tableCount: document.getElementById('tableCount'),
+      detailsRows: document.getElementById('detailsRows'),
+      exportMarkdown: document.getElementById('exportMarkdown'),
+      printReport: document.getElementById('printReport'),
+      scrollIssues: document.getElementById('scrollIssues'),
+    };
+    const productCategories = new Set(['botoes', 'design', 'dados', 'fidelidade', 'fluxo', 'responsivo', 'ia-auditoria']);
+
+    let reviews = safeJson(localStorage.getItem(storageKeys.reviews), {});
+    let decisions = safeJson(localStorage.getItem(storageKeys.decisions), {});
+
+    function safeJson(value, fallback) {
+      try {
+        return value ? JSON.parse(value) : fallback;
+      } catch (error) {
+        return fallback;
+      }
+    }
+
+    function escapeHtml(value) {
+      return String(value ?? '').replace(/[&<>"']/g, (char) => ({
+        '&': '&amp;',
+        '<': '&lt;',
+        '>': '&gt;',
+        '"': '&quot;',
+        "'": '&#039;',
+      })[char]);
+    }
+
+    function normalize(value) {
+      return String(value || '')
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .toLowerCase();
+    }
+
+    function humanizeReviewText(value) {
+      return String(value || '')
+        .replace(/\bdrawer\/sheet\b/gi, 'janela lateral ou painel')
+        .replace(/\bdrawer(s)?\b/gi, 'janela lateral ou painel')
+        .replace(/\bsheet(s)?\b/gi, 'painel')
+        .replace(/\bwizard(s)?\b/gi, 'assistente passo a passo')
+        .replace(/\bhandler(s)?\b/gi, 'ação programada');
+    }
+
+    function pad(number) {
+      return String(number).padStart(3, '0');
+    }
+
+    function reviewFor(slug) {
+      return reviews[slug] || { status: 'sem-revisao', notes: [] };
+    }
+
+    function auditIssueKey(issue, index) {
+      return [issue.severity, issue.category, issue.code, index].join('|');
+    }
+
+    function decisionLabel(value) {
+      return {
+        agree: 'Codex confirmado',
+        disagree: 'Usuário discordou',
+        ignore: 'Ignorado',
+        adopted: 'Virou apontamento',
+      }[value] || 'Sem decisão';
+    }
+
+    function targetSummary(target) {
+      if (!target) return '';
+      return (target.kind || 'Alvo') + ' · "' + (target.label || 'sem label visível') + '"';
+    }
+
+    function targetMetaText(target) {
+      if (!target) return '';
+      return [
+        target.selector ? 'Seletor: ' + target.selector : '',
+        target.position ? 'Posição: ' + target.position : '',
+        target.href ? 'Destino: ' + target.href : '',
+      ].filter(Boolean).join(' · ');
+    }
+
+    function feedbackContextText(screen, note) {
+      const target = note?.target;
+      const lines = [
+        'Tela: ' + pad(screen.number) + ' - ' + screen.title,
+        'Módulo: ' + screen.module,
+        'Arquivo: ' + screen.path,
+        'Viewport: ' + (note?.viewport || 'Desktop'),
+      ];
+      if (target) {
+        lines.push('Alvo clicado: ' + targetSummary(target));
+        if (target.selector) lines.push('Seletor técnico: ' + target.selector);
+        if (target.position) lines.push('Posição aproximada: ' + target.position);
+        if (target.href) lines.push('Link/destino: ' + target.href);
+      }
+      return lines.join('\n');
+    }
+
+    function allIssues() {
+      return (auditResults.results || []).flatMap((screen) => {
+        return (screen.issues || []).map((issue, index) => ({
+          ...issue,
+          screen,
+          issueIndex: index,
+          key: auditIssueKey(issue, index),
+        }));
+      });
+    }
+
+    function manualEntries() {
+      const entries = [];
+      screens.forEach((screen) => {
+        const review = reviewFor(screen.slug);
+        (review.notes || []).forEach((note) => {
+          entries.push({ screen, kind: 'manual', note });
+        });
+        const audit = auditBySlug.get(screen.slug);
+        const screenDecisions = decisions[screen.slug] || {};
+        Object.entries(screenDecisions).forEach(([key, decision]) => {
+          const issue = (audit?.issues || []).find((candidate, index) => auditIssueKey(candidate, index) === key);
+          entries.push({ screen, kind: 'decision', decision, issue });
+        });
+      });
+      return entries;
+    }
+
+    function countBy(items, key) {
+      return items.reduce((acc, item) => {
+        const value = typeof key === 'function' ? key(item) : item[key];
+        acc[value] = (acc[value] || 0) + 1;
+        return acc;
+      }, {});
+    }
+
+    function issueRecommendation(issue) {
+      const map = {
+        'botoes-sem-acao-evidente': 'Definir comportamento claro: cada botão deve abrir uma tela, janela pequena, painel lateral, formulário, confirmação ou mensagem honesta de configuração pendente.',
+        'links-mortos': 'Substituir links #/vazios por navegação simulada, destino real do mockup ou estado visível de indisponibilidade.',
+        'icone-sem-label': 'Adicionar aria-label, title ou texto visível aos botões somente com ícone, mantendo acessibilidade e clareza.',
+        'paleta-fora-do-dossie': 'Reaproximar a tela do navy/grafite com acentos dourado e azul definidos no dossiê.',
+        'dados-realistas': 'Trocar dados que pareçam reais por massa fictícia clara, evitando CNJ, CPF/CNPJ, telefone ou e-mail com aparência de dado verdadeiro.',
+        'sem-reduced-motion': 'Adicionar prefers-reduced-motion para usuários sensíveis a animações.',
+        'foco-fraco': 'Reforçar :focus-visible para navegação por teclado e inspeção acessível.',
+        'raio-excessivo': 'Reduzir arredondamentos acima de 8px quando a tela parecer SaaS genérico e não sistema jurídico premium.',
+        'fonte-fora-do-padrao': 'Padronizar Inter, SF, Segoe UI ou system-ui como base tipográfica.',
+        'letter-spacing-negativo': 'Remover letter-spacing negativo, conforme regra visual do dossiê.',
+      };
+      return map[issue.code] || 'Revisar manualmente a tela e converter o achado em requisito claro de correção.';
+    }
+
+    function moduleForScreen(screen) {
+      return auditBySlug.get(screen.slug)?.module || screen.module || 'Sem módulo';
+    }
+
+    function filteredIssues() {
+      const query = normalize(els.q.value);
+      const moduleName = els.moduleFilter.value;
+      const severity = els.severityFilter.value;
+      const category = els.categoryFilter.value;
+      const onlyManual = els.onlyManual.checked;
+      const onlyProduct = els.onlyProduct.checked;
+      return allIssues().filter((issue) => {
+        const screen = issue.screen;
+        const haystack = normalize([
+          screen.number,
+          screen.title,
+          screen.slug,
+          screen.module,
+          issue.severity,
+          issue.category,
+          issue.code,
+          humanizeReviewText(issue.message),
+        ].join(' '));
+        const hasManual = (reviewFor(screen.slug).notes || []).length > 0;
+        return (!query || haystack.includes(query)) &&
+          (!moduleName || moduleForScreen(screen) === moduleName) &&
+          (!severity || issue.severity === severity) &&
+          (!category || issue.category === category) &&
+          (!onlyManual || hasManual) &&
+          (!onlyProduct || productCategories.has(issue.category));
+      }).sort((a, b) => {
+        const rank = { P0: 0, P1: 1, P2: 2, P3: 3 };
+        return (rank[a.severity] ?? 9) - (rank[b.severity] ?? 9) || a.screen.number - b.screen.number;
+      });
+    }
+
+    function filteredScreens() {
+      const query = normalize(els.q.value);
+      const moduleName = els.moduleFilter.value;
+      const onlyManual = els.onlyManual.checked;
+      return screens.filter((screen) => {
+        const audit = auditBySlug.get(screen.slug);
+        const review = reviewFor(screen.slug);
+        const issueText = (audit?.issues || []).map((issue) => issue.code + ' ' + issue.message).join(' ');
+        const haystack = normalize([screen.number, screen.title, screen.slug, screen.module, issueText].join(' '));
+        return (!query || haystack.includes(query)) &&
+          (!moduleName || moduleForScreen(screen) === moduleName) &&
+          (!onlyManual || (review.notes || []).length);
+      });
+    }
+
+    function renderFilters() {
+      const modules = [...new Set(screens.map(moduleForScreen))].sort((a, b) => a.localeCompare(b, 'pt-BR'));
+      els.moduleFilter.innerHTML = '<option value="">Todos os módulos</option>' + modules.map((moduleName) => {
+        return '<option value="' + escapeHtml(moduleName) + '">' + escapeHtml(moduleName) + '</option>';
+      }).join('');
+      const categories = [...new Set(allIssues().map((issue) => issue.category))].sort();
+      els.categoryFilter.innerHTML = '<option value="">Todas</option>' + categories.map((category) => {
+        return '<option value="' + escapeHtml(category) + '">' + escapeHtml(category) + '</option>';
+      }).join('');
+    }
+
+    function renderSummary() {
+      const totals = auditResults.summary?.totals || {};
+      const issues = allIssues();
+      const issueCounts = countBy(issues, 'severity');
+      const manuals = manualEntries();
+      const userNotes = manuals.filter((entry) => entry.kind === 'manual');
+      const decisionsCount = manuals.filter((entry) => entry.kind === 'decision').length;
+      const productIssueCount = issues.filter((issue) => productCategories.has(issue.category)).length;
+      els.generatedMeta.textContent = 'Auditoria gerada em ' + new Date(auditResults.generatedAt).toLocaleString('pt-BR') + '. Dados e comentários ficam neste navegador.';
+      els.summaryCards.innerHTML = [
+        ['Telas', totals.screens || screens.length, 'Cobertura do lote'],
+        ['Nota geral', (totals.avgScore || 0) + '/100', 'Média automática'],
+        ['Visual', (totals.avgVisualScore || 0) + '/100', 'Aderência estética'],
+        ['Funcional', (totals.avgFunctionalScore || 0) + '/100', 'Sinais de uso'],
+        ['P1', issueCounts.P1 || 0, 'Alta prioridade'],
+        ['Produto', productIssueCount, 'Dossiê, fluxo e botões'],
+        ['Manuais', userNotes.length, 'Apontamentos seus'],
+        ['Decisões', decisionsCount, 'Achados avaliados'],
+        ['Revisar fino', totals.revisarFino || 0, 'Telas com ajuste leve'],
+        ['Boas', totals.bom || 0, 'Para revisão manual'],
+        ['Faltantes', totals.missing || 0, 'Telas ausentes'],
+        ['Módulos', Object.keys(auditResults.summary?.byModule || {}).length, 'Áreas do sistema'],
+      ].map(([label, value, hint]) => (
+        '<article class="kpi"><strong>' + escapeHtml(value) + '</strong><span>' + escapeHtml(label + ' - ' + hint) + '</span></article>'
+      )).join('');
+      const p1 = issueCounts.P1 || 0;
+      els.executiveStatus.textContent = p1 ? 'Corrigir P1 antes de aprovar' : 'Apto para revisão fina';
+    }
+
+    function renderNarrative() {
+      const totals = auditResults.summary?.totals || {};
+      const issues = allIssues();
+      const bySeverity = countBy(issues, 'severity');
+      const byCategory = countBy(issues, 'category');
+      const manualCount = manualEntries().filter((entry) => entry.kind === 'manual').length;
+      const p1Screens = (auditResults.results || []).filter((screen) => (screen.issues || []).some((issue) => issue.severity === 'P1')).length;
+      els.executiveNarrative.innerHTML = [
+        'O lote cobre ' + (totals.screens || screens.length) + ' telas e, portanto, já serve como mapa visual amplo do LegalOS. A nota média automática de ' + (totals.avgScore || 0) + '/100 indica que o resultado está aproveitável para inspeção, mas ainda não deve ser tratado como frontend aprovado.',
+        'O principal risco não é falta de volume. O ponto sensível é maturidade de produto: foram encontrados ' + (bySeverity.P1 || 0) + ' achados P1 em ' + p1Screens + ' telas, com recorrência especial em botões sem ação evidente, links mortos, dados que parecem reais e inconsistências de design frente ao dossiê.',
+        'A aderência visual geral é boa, com média visual de ' + (totals.avgVisualScore || 0) + '/100. Mesmo assim, o dossiê exige navy/grafite com dourado e azul, tabelas densas, estados intermediários, IA auditável e botões com comportamento claro. Onde a tela parece apenas bonita, mas não explica o fluxo, ela ainda precisa de revisão.',
+        manualCount ? 'Já existem ' + manualCount + ' apontamentos manuais salvos no revisor. Eles devem prevalecer sobre a auditoria automática quando houver divergência, porque capturam intenção de produto, usabilidade real e fidelidade ao planejamento.' : 'Ainda não há apontamentos manuais salvos neste navegador. A recomendação é usar o revisor para registrar observações por tela e voltar aqui para ver o relatório consolidado.',
+      ].map((text) => '<p>' + escapeHtml(text) + '</p>').join('') +
+      '<div class="callout"><strong>Conclusão prática:</strong> antes de mandar refazer telas em massa, vale corrigir o padrão comum: botões, estados intermediários, dados fictícios, mobile e diferenciação real entre telas parecidas. Depois disso, os prompts individuais podem ser muito mais precisos.</div>';
+    }
+
+    function renderDossierMatrix() {
+      const issues = allIssues();
+      const countCode = (code) => issues.filter((issue) => issue.code === code).length;
+      const countCategory = (category) => issues.filter((issue) => issue.category === category).length;
+      const rows = [
+        {
+          title: 'Central de comando jurídica premium',
+          dossie: 'Sidebar/topbar, busca global, cards executivos, agenda, IA, publicações e atalhos com navy/grafite, dourado e azul.',
+          mockup: 'A média visual é alta, mas há ' + countCode('paleta-fora-do-dossie') + ' alertas de paleta e ' + countCode('raio-excessivo') + ' de arredondamento excessivo.',
+          status: countCode('paleta-fora-do-dossie') > 20 ? 'warn' : 'ok',
+          label: countCode('paleta-fora-do-dossie') > 20 ? 'Ajustar padrão' : 'Bem encaminhado',
+        },
+        {
+          title: 'Botões com função simulada',
+          dossie: 'Botões principais precisam indicar ação, abrir telas, janelas pequenas, painéis laterais, formulários, confirmação ou estado pendente honesto.',
+          mockup: 'A categoria botões tem ' + countCategory('botoes') + ' achados. Esse é o maior risco de usabilidade para testar o sistema.',
+          status: countCategory('botoes') > 80 ? 'risk' : 'warn',
+          label: 'Prioridade alta',
+        },
+        {
+          title: 'Telas intermediárias e fluxos',
+          dossie: 'O sistema deve permitir entrar em fichas, aprovações, configurações, filtros, importações, automações e etapas específicas.',
+          mockup: 'A auditoria detecta sinais indiretos de fluxo incompleto em botões e links. A inspeção manual deve confirmar onde faltam janelas pequenas, painéis, formulários e telas-filhas.',
+          status: 'warn',
+          label: 'Revisão manual',
+        },
+        {
+          title: 'Dados fictícios e sigilo',
+          dossie: 'Não usar dados reais de clientes, processos, documentos, telefones, CPF/CNPJ ou números de processo que pareçam verdadeiros.',
+          mockup: 'Foram detectados ' + countCategory('dados') + ' alertas de massa de dados realista.',
+          status: countCategory('dados') ? 'risk' : 'ok',
+          label: countCategory('dados') ? 'Sanitizar' : 'OK',
+        },
+        {
+          title: 'Acessibilidade e navegação por teclado',
+          dossie: 'Sistema profissional precisa foco visível, labels de ícone, responsividade e leitura segura em desktop, tablet e celular.',
+          mockup: 'Há ' + countCategory('acessibilidade') + ' achados técnicos de acessibilidade, especialmente ícones sem label, foco fraco e motion.',
+          status: countCategory('acessibilidade') > 300 ? 'warn' : 'ok',
+          label: 'Correção transversal',
+        },
+        {
+          title: 'IA auditável',
+          dossie: 'A IA deve mostrar fontes, trilha de raciocínio, limites, confiança, aprovação humana e vínculo com processo, cliente ou documento.',
+          mockup: 'Nem toda tela com botão de IA demonstra claramente fonte, auditoria e próximo passo. Este item deve virar checklist por tela.',
+          status: 'warn',
+          label: 'Exigir checklist',
+        },
+      ];
+      els.dossierMatrix.innerHTML = rows.map((row) => (
+        '<article class="matrix-row">' +
+          '<div><strong>' + escapeHtml(row.title) + '</strong><p>Critério de aceite</p></div>' +
+          '<div><strong>Dossiê</strong><p>' + escapeHtml(row.dossie) + '</p></div>' +
+          '<div><strong>Mockup gerado</strong><p>' + escapeHtml(row.mockup) + '</p></div>' +
+          '<span class="status ' + row.status + '">' + escapeHtml(row.label) + '</span>' +
+        '</article>'
+      )).join('');
+    }
+
+    function renderBars(target, counts, options = {}) {
+      const entries = Object.entries(counts).sort((a, b) => b[1] - a[1]);
+      const max = Math.max(...entries.map((entry) => entry[1]), 1);
+      target.innerHTML = entries.map(([label, value]) => {
+        const pct = Math.max(2, Math.round((value / max) * 100));
+        const cls = options.classFor ? options.classFor(label) : '';
+        return '<div class="bar-row"><span>' + escapeHtml(label) + '</span><div class="bar-track"><div class="bar-fill ' + escapeHtml(cls) + '" style="width:' + pct + '%"></div></div><strong>' + value + '</strong></div>';
+      }).join('');
+    }
+
+    function renderFigures() {
+      const issues = allIssues();
+      renderBars(els.severityBars, countBy(issues, 'severity'), { classFor: (label) => String(label).toLowerCase() });
+      renderBars(els.categoryBars, countBy(issues, 'category'), { classFor: (label) => label === 'design' ? 'gold' : '' });
+    }
+
+    function renderModules() {
+      const byModule = auditResults.summary?.byModule || {};
+      const modules = Object.entries(byModule).sort((a, b) => b[1].issues - a[1].issues);
+      els.moduleCount.textContent = modules.length + ' módulos';
+      els.moduleGrid.innerHTML = modules.map(([moduleName, info]) => {
+        const manual = screens.filter((screen) => moduleForScreen(screen) === moduleName).reduce((sum, screen) => sum + (reviewFor(screen.slug).notes || []).length, 0);
+        return '<article class="module-card">' +
+          '<strong>' + escapeHtml(moduleName) + '</strong>' +
+          '<small>' + info.screens + ' telas · nota ' + info.avgScore + '/100 · ' + info.issues + ' achados · ' + manual + ' apontamentos manuais</small>' +
+          '<div class="module-score"><span style="width:' + Math.min(100, info.avgScore || 0) + '%"></span></div>' +
+        '</article>';
+      }).join('');
+    }
+
+    function renderIssues() {
+      const issues = filteredIssues();
+      els.filteredCount.textContent = issues.length + ' achados filtrados';
+      const top = issues.slice(0, 40);
+      if (!top.length) {
+        els.issueList.innerHTML = '<div class="empty">Nenhum achado encontrado com os filtros atuais.</div>';
+        return;
+      }
+      els.issueList.innerHTML = top.map((issue) => {
+        const screen = issue.screen;
+        const href = 'index.html?screen=' + encodeURIComponent(screen.slug);
+        const isolated = '../' + screen.path;
+        return '<article class="issue-card">' +
+          '<div>' +
+            '<strong>' + pad(screen.number) + ' - ' + escapeHtml(screen.title) + '</strong>' +
+            '<div class="issue-meta">' +
+              '<span class="severity ' + escapeHtml(issue.severity) + '">' + escapeHtml(issue.severity) + '</span>' +
+              '<span class="pill">' + escapeHtml(screen.module) + '</span>' +
+              '<span class="pill">' + escapeHtml(issue.category + ' / ' + issue.code) + '</span>' +
+            '</div>' +
+            '<small>' + escapeHtml(humanizeReviewText(issue.message)) + '</small>' +
+            '<div class="recommendation"><strong>Correção sugerida:</strong> ' + escapeHtml(issueRecommendation(issue)) + '</div>' +
+          '</div>' +
+          '<div class="side-actions">' +
+            '<a class="button" href="' + href + '">Ver no revisor</a>' +
+            '<a class="ghost-button" href="' + isolated + '" target="_blank" rel="noreferrer">Abrir HTML</a>' +
+          '</div>' +
+        '</article>';
+      }).join('');
+    }
+
+    function renderManual() {
+      const entries = manualEntries();
+      els.manualCount.textContent = entries.length + ' registros';
+      if (!entries.length) {
+        els.manualList.innerHTML = '<div class="empty">Ainda não há apontamentos manuais ou decisões salvas neste navegador.</div>';
+        return;
+      }
+      els.manualList.innerHTML = entries.slice(0, 80).map((entry) => {
+        const screen = entry.screen;
+        if (entry.kind === 'manual') {
+          const note = entry.note;
+          const target = note.target ? '<p style="margin:10px 0 0;color:#17365d;font-weight:800">' + escapeHtml(targetSummary(note.target)) + '</p><small>' + escapeHtml(targetMetaText(note.target)) + '</small><pre style="white-space:pre-wrap;word-break:break-word;background:#f8fafc;border:1px solid #d9e0e8;border-radius:8px;padding:8px 10px;color:#334155;font-size:12px;line-height:1.45">' + escapeHtml(feedbackContextText(screen, note)) + '</pre>' : '';
+          return '<article class="manual-card">' +
+            '<strong>' + pad(screen.number) + ' - ' + escapeHtml(screen.title) + '</strong>' +
+            '<small>' + escapeHtml((note.typeLabel || 'Apontamento') + ' · ' + (note.priorityLabel || 'Prioridade') + ' · ' + (note.viewport || 'Viewport') + ' · ' + (note.createdAt || 'sem data')) + '</small>' +
+            target +
+            '<p style="white-space:pre-wrap;color:var(--soft);line-height:1.5;margin:10px 0 0">' + escapeHtml(note.text || '') + '</p>' +
+            '<p style="margin:10px 0 0"><a href="index.html?screen=' + encodeURIComponent(screen.slug) + '">Abrir tela no revisor</a></p>' +
+          '</article>';
+        }
+        const decision = entry.decision || {};
+        const issue = entry.issue || {};
+        return '<article class="manual-card">' +
+          '<strong>' + pad(screen.number) + ' - ' + escapeHtml(screen.title) + '</strong>' +
+          '<small>' + escapeHtml(decisionLabel(decision.decision) + ' · ' + (decision.createdAt || 'sem data')) + '</small>' +
+          '<p style="color:var(--soft);line-height:1.5;margin:10px 0 0">' + escapeHtml((issue.severity || '') + ' ' + (issue.category || '') + '/' + (issue.code || '') + ': ' + humanizeReviewText(issue.message || 'Achado não localizado')) + '</p>' +
+        '</article>';
+      }).join('');
+    }
+
+    function renderPlan() {
+      const issues = allIssues();
+      const byCategory = countBy(issues, 'category');
+      const paragraphs = [
+        '1. Corrigir primeiro o comportamento de botões e links. Todo botão relevante deve ter destino, janela pequena, painel lateral, formulário, confirmação, estado de carregamento ou aviso de configuração pendente.',
+        '2. Criar ou completar telas intermediárias das jornadas mais importantes: ficha de processo, ficha de pessoa, aprovações, automações, comunicações, financeiro, contratos, documentos e administração.',
+        '3. Travar o design system antes de gerar novas telas: paleta navy/grafite, dourado e azul; raio até 8px; tipografia padrão; tabelas densas; foco visível; prefers-reduced-motion.',
+        '4. Sanitizar massa de dados. O lote ainda tem ' + (byCategory.dados || 0) + ' alertas de dados realistas, o que não combina com mockup seguro para circulação.',
+        '5. Fazer revisão por perfil de uso. Dashboard principal deve ser visão do escritório; Minha Área de Trabalho deve ser fila pessoal. Essa lógica precisa se repetir nos demais módulos.',
+        '6. Depois da correção transversal, regenerar apenas telas fracas ou incompletas, com prompts individuais e critérios de aceite por tela.',
+      ];
+      els.correctionPlan.innerHTML = paragraphs.map((item) => '<p>' + escapeHtml(item) + '</p>').join('');
+    }
+
+    function renderDetailsTable() {
+      const filtered = filteredScreens();
+      els.tableCount.textContent = filtered.length + ' telas';
+      els.detailsRows.innerHTML = filtered.map((screen) => {
+        const audit = auditBySlug.get(screen.slug);
+        const notes = reviewFor(screen.slug).notes || [];
+        const issues = audit?.issues || [];
+        const mainIssues = issues.slice(0, 3).map((issue) => issue.severity + ' ' + issue.category + '/' + issue.code).join('; ') || 'Sem achados';
+        return '<tr>' +
+          '<td>' + pad(screen.number) + '</td>' +
+          '<td><strong>' + escapeHtml(screen.title) + '</strong><br><code>' + escapeHtml(screen.slug) + '</code></td>' +
+          '<td>' + escapeHtml(screen.module) + '</td>' +
+          '<td>' + escapeHtml(audit ? audit.score + '/100' : 'sem nota') + '</td>' +
+          '<td>' + escapeHtml(mainIssues) + (notes.length ? '<br><strong>' + notes.length + ' manual</strong>' : '') + '</td>' +
+          '<td><a href="index.html?screen=' + encodeURIComponent(screen.slug) + '">Revisor</a></td>' +
+        '</tr>';
+      }).join('');
+    }
+
+    function renderReportNote() {
+      const saved = localStorage.getItem(storageKeys.reportNote) || '';
+      if (els.reportNote.value !== saved) els.reportNote.value = saved;
+      els.reportNoteCounter.textContent = els.reportNote.value.length + '/30000';
+      els.noteSavedState.textContent = saved ? 'Salvo' : 'Não salvo';
+    }
+
+    function saveReportNote() {
+      localStorage.setItem(storageKeys.reportNote, els.reportNote.value);
+      els.noteSavedState.textContent = 'Salvo agora';
+      window.setTimeout(() => {
+        els.noteSavedState.textContent = els.reportNote.value ? 'Salvo' : 'Não salvo';
+      }, 1600);
+    }
+
+    function exportMarkdown() {
+      const totals = auditResults.summary?.totals || {};
+      const issues = allIssues();
+      const bySeverity = countBy(issues, 'severity');
+      const byCategory = countBy(issues, 'category');
+      const topIssues = filteredIssues().slice(0, 30);
+      const manual = manualEntries();
+      const lines = [];
+      lines.push('# Relatório estruturado de análise - LegalOS');
+      lines.push('');
+      lines.push('Gerado em: ' + new Date().toLocaleString('pt-BR'));
+      lines.push('');
+      lines.push('## Sumário');
+      lines.push('');
+      lines.push('- Telas auditadas: ' + (totals.screens || screens.length));
+      lines.push('- Nota média: ' + (totals.avgScore || 0) + '/100');
+      lines.push('- Visual: ' + (totals.avgVisualScore || 0) + '/100');
+      lines.push('- Funcional: ' + (totals.avgFunctionalScore || 0) + '/100');
+      lines.push('- Achados P1: ' + (bySeverity.P1 || 0));
+      lines.push('- Apontamentos manuais/decisões: ' + manual.length);
+      lines.push('');
+      lines.push('## Categorias');
+      lines.push('');
+      Object.entries(byCategory).sort((a, b) => b[1] - a[1]).forEach(([category, total]) => {
+        lines.push('- ' + category + ': ' + total);
+      });
+      const note = localStorage.getItem(storageKeys.reportNote);
+      if (note) {
+        lines.push('');
+        lines.push('## Relato geral do usuário');
+        lines.push('');
+        lines.push(note);
+      }
+      lines.push('');
+      lines.push('## Achados principais filtrados');
+      lines.push('');
+      topIssues.forEach((issue) => {
+        lines.push('### ' + pad(issue.screen.number) + ' - ' + issue.screen.title);
+        lines.push('');
+        lines.push('- Slug: `' + issue.screen.slug + '`');
+        lines.push('- Módulo: ' + issue.screen.module);
+        lines.push('- Severidade: ' + issue.severity);
+        lines.push('- Categoria: ' + issue.category + '/' + issue.code);
+        lines.push('- Achado: ' + humanizeReviewText(issue.message));
+        lines.push('- Correção sugerida: ' + issueRecommendation(issue));
+        lines.push('');
+      });
+      if (manual.length) {
+        lines.push('## Apontamentos manuais e decisões');
+        lines.push('');
+        manual.forEach((entry) => {
+          lines.push('### ' + pad(entry.screen.number) + ' - ' + entry.screen.title);
+          if (entry.kind === 'manual') {
+            lines.push('- Tipo: ' + (entry.note.typeLabel || 'Apontamento'));
+            lines.push('- Prioridade: ' + (entry.note.priorityLabel || ''));
+            if (entry.note.target) {
+              lines.push('- Alvo: ' + targetSummary(entry.note.target));
+              lines.push('- Contexto para conferência:');
+              feedbackContextText(entry.screen, entry.note).split('\n').forEach((line) => {
+                lines.push('  - ' + line);
+              });
+              if (entry.note.target.selector) lines.push('- Seletor: `' + entry.note.target.selector + '`');
+              if (entry.note.target.position) lines.push('- Posição: ' + entry.note.target.position);
+              if (entry.note.target.href) lines.push('- Link/destino: `' + entry.note.target.href + '`');
+            }
+            lines.push('- Relato: ' + (entry.note.text || ''));
+          } else {
+            lines.push('- Decisão: ' + decisionLabel(entry.decision?.decision));
+            lines.push('- Achado: ' + ((entry.issue?.message) || 'Achado não localizado'));
+          }
+          lines.push('');
+        });
+      }
+      const blob = new Blob([lines.join('\n')], { type: 'text/markdown;charset=utf-8' });
+      const link = document.createElement('a');
+      link.href = URL.createObjectURL(blob);
+      link.download = 'relatorio-estruturado-analise-legalos.md';
+      link.click();
+      URL.revokeObjectURL(link.href);
+    }
+
+    function render() {
+      reviews = safeJson(localStorage.getItem(storageKeys.reviews), {});
+      decisions = safeJson(localStorage.getItem(storageKeys.decisions), {});
+      renderSummary();
+      renderNarrative();
+      renderDossierMatrix();
+      renderFigures();
+      renderModules();
+      renderIssues();
+      renderManual();
+      renderPlan();
+      renderDetailsTable();
+      renderReportNote();
+    }
+
+    renderFilters();
+    render();
+
+    [els.q, els.moduleFilter, els.severityFilter, els.categoryFilter, els.onlyManual, els.onlyProduct].forEach((control) => {
+      control.addEventListener('input', render);
+      control.addEventListener('change', render);
+    });
+    els.reportNote.addEventListener('input', () => {
+      els.reportNoteCounter.textContent = els.reportNote.value.length + '/30000';
+      els.noteSavedState.textContent = 'Alterado';
+    });
+    els.saveReportNote.addEventListener('click', saveReportNote);
+    els.exportMarkdown.addEventListener('click', exportMarkdown);
+    els.printReport.addEventListener('click', () => window.print());
+    els.scrollIssues.addEventListener('click', () => document.getElementById('achados').scrollIntoView({ behavior: 'smooth' }));
+  </script>
+</body>
+</html>

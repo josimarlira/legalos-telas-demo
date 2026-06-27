@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>LegalOS - Mockup navegavel</title>
+  <link rel="stylesheet" href="assets/styles.css?v=20260625-3">
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" aria-label="Navegacao de telas">
+      <div class="brand">
+        <span class="brand-mark">L</span>
+        <div>
+          <strong>LegalOS</strong>
+          <small>Mockup navegavel</small>
+        </div>
+      </div>
+
+      <label class="search-box">
+        <span>Buscar tela</span>
+        <input id="screenSearch" type="search" placeholder="Digite modulo, numero ou slug">
+      </label>
+
+      <div class="filters">
+        <button class="filter is-active" type="button" data-filter="all">Todas</button>
+        <button class="filter" type="button" data-filter="issues">Com apontamentos</button>
+        <button class="filter" type="button" data-filter="pending">Sem revisar</button>
+      </div>
+
+      <nav id="moduleNav" class="module-nav"></nav>
+    </aside>
+
+    <main class="workspace">
+      <header class="topbar">
+        <button id="sidebarToggle" class="icon-button mobile-only" type="button" aria-label="Alternar menu">☰</button>
+        <div class="screen-heading">
+          <span id="screenKicker">Tela 001</span>
+          <h1 id="screenTitle">Dashboard principal</h1>
+          <p id="screenMeta">Central de Comando</p>
+        </div>
+        <div class="topbar-actions">
+          <button id="prevScreen" class="nav-button" type="button">Anterior</button>
+          <button id="nextScreen" class="nav-button" type="button">Próxima</button>
+          <button class="view-button is-active" type="button" data-width="100%">Desktop</button>
+          <button class="view-button" type="button" data-width="1024px">Tablet</button>
+          <button class="view-button" type="button" data-width="390px">Mobile</button>
+          <button id="fullscreenViewer" class="view-button" type="button" aria-pressed="false">Tela cheia</button>
+          <a class="secondary-button" href="relatorio-analise.html" target="_blank" rel="noreferrer">Relatório estruturado</a>
+          <a class="secondary-button" href="auditoria.html" target="_blank" rel="noreferrer">Auditoria</a>
+          <a id="auditScreenLink" class="secondary-button audit-screen-link" href="auditoria.html" target="_blank" rel="noreferrer">Comentários Codex</a>
+          <a id="openIsolated" class="action-button" href="#" target="_blank" rel="noreferrer">Abrir tela</a>
+        </div>
+      </header>
+
+      <section class="review-strip" aria-label="Painel de revisao">
+        <div class="metric"><strong id="totalScreens">171</strong><span>telas</span></div>
+        <div class="metric"><strong id="reviewedCount">0</strong><span>revisadas</span></div>
+        <div class="metric"><strong id="issueCount">0</strong><span>apontamentos</span></div>
+        <div class="status-control">
+          <label for="reviewStatus">Status desta tela</label>
+          <select id="reviewStatus">
+            <option value="sem-revisao">Sem revisão</option>
+            <option value="ok">OK visual</option>
+            <option value="ajustar">Ajustar</option>
+            <option value="refazer">Refazer</option>
+          </select>
+        </div>
+        <div class="status-control">
+          <label for="issueType">Tipo do apontamento</label>
+          <select id="issueType">
+            <option value="bug-visual">Bug visual</option>
+            <option value="fluxo">Fluxo/navegação</option>
+            <option value="botao">Botão/ação</option>
+            <option value="conteudo">Conteúdo/dossiê</option>
+            <option value="responsivo">Responsivo/mobile</option>
+            <option value="sugestao">Sugestão</option>
+          </select>
+        </div>
+        <div class="status-control">
+          <label for="issuePriority">Prioridade</label>
+          <select id="issuePriority">
+            <option value="media">Média</option>
+            <option value="alta">Alta</option>
+            <option value="critica">Crítica</option>
+            <option value="baixa">Baixa</option>
+          </select>
+        </div>
+        <div class="status-control target-control">
+          <div class="label-row">
+            <label>Alvo do apontamento</label>
+            <span id="targetStatus">Opcional</span>
+          </div>
+          <div id="selectedTarget" class="target-chip is-empty">Nenhum botão ou função selecionado.</div>
+          <div class="target-actions">
+            <button id="pickTarget" type="button">Selecionar na tela</button>
+            <button id="clearTarget" type="button">Limpar</button>
+          </div>
+        </div>
+        <div class="status-control wide">
+          <div class="label-row">
+            <label for="reviewNote">Relato, bug ou pedido de ajuste</label>
+            <span id="noteCounter">0/20000</span>
+          </div>
+          <textarea id="reviewNote" rows="4" maxlength="20000" placeholder="Use ditado aqui. Ex.: neste botão Exportar falta confirmação; esta ação deveria abrir uma janela pequena; no mobile a coluna de prazos estoura; o fluxo correto seria exigir aprovação..."></textarea>
+          <small class="review-help">Salve um apontamento por problema. Para críticas de botão ou função, selecione o alvo na tela antes de salvar.</small>
+        </div>
+        <button id="saveReview" class="primary-button" type="button">Salvar apontamento</button>
+        <button id="exportReport" class="secondary-button" type="button">Exportar relatório</button>
+      </section>
+
+      <div id="interactionNotice" class="interaction-notice" hidden></div>
+
+      <div id="quickFeedbackLayer" class="quick-feedback-layer" hidden>
+        <section class="quick-feedback-dialog" role="dialog" aria-modal="false" aria-labelledby="quickFeedbackTitle">
+          <header>
+            <div>
+              <span>Feedback rápido</span>
+              <h2 id="quickFeedbackTitle">Comentar item clicado</h2>
+            </div>
+            <button id="quickFeedbackClose" class="quick-feedback-close" type="button" aria-label="Fechar">×</button>
+          </header>
+          <div id="quickFeedbackTarget" class="quick-feedback-target"></div>
+          <label for="quickFeedbackNote">O que precisa corrigir?</label>
+          <textarea id="quickFeedbackNote" rows="5" maxlength="20000" placeholder="Escreva em linguagem simples. Ex.: ao clicar aqui, deveria abrir uma janela pequena para preencher observação, sem cobrir a tela inteira."></textarea>
+          <details class="quick-feedback-context" open>
+            <summary>Dados que serão enviados junto</summary>
+            <pre id="quickFeedbackContext"></pre>
+          </details>
+          <footer>
+            <button id="quickFeedbackCancel" class="secondary-button" type="button">Cancelar</button>
+            <button id="quickFeedbackSave" class="primary-button" type="button">Salvar feedback</button>
+          </footer>
+        </section>
+      </div>
+
+      <section class="viewer-area">
+        <div id="frameShell" class="frame-shell">
+          <iframe id="screenFrame" title="Tela LegalOS em revisao" src=""></iframe>
+        </div>
+      </section>
+
+      <button id="fullscreenExit" class="fullscreen-exit" type="button" hidden>Sair da tela cheia</button>
+
+      <section class="issue-panel element-map-panel">
+        <div>
+          <h2>Mapa de botões e funções</h2>
+          <p id="elementMapSummary">Carregando elementos clicáveis desta tela.</p>
+        </div>
+        <div>
+          <div id="elementMapList" class="element-map-list"></div>
+        </div>
+      </section>
+
+      <section class="issue-panel antigravity-panel">
+        <div>
+          <h2>Comentários Antigravity</h2>
+          <p id="antigravitySummary">Achados de usabilidade e produto desta tela.</p>
+          <div class="antigravity-links">
+            <a href="../../../feedback/ANTIGRAVITY_VISUAL_QA_TOP_UX_FIXES_2026-06-24.md" target="_blank" rel="noreferrer">Top UX fixes</a>
+            <a href="../../../feedback/ANTIGRAVITY_VISUAL_QA_CONSOLIDATED_STATUS_2026-06-24.md" target="_blank" rel="noreferrer">Status consolidado</a>
+          </div>
+        </div>
+        <div>
+          <p id="antigravityEmpty" class="audit-empty">Nenhum achado Antigravity mapeado para esta tela.</p>
+          <div id="antigravityList" class="audit-list"></div>
+        </div>
+      </section>
+
+      <section class="issue-panel">
+        <div>
+          <h2>Auditoria automática</h2>
+          <p id="auditSummary">Achados técnicos desta tela.</p>
+        </div>
+        <div>
+          <p id="auditEmpty" class="audit-empty">Nenhum achado automático registrado para esta tela.</p>
+          <div id="auditList" class="audit-list"></div>
+        </div>
+      </section>
+
+      <section class="issue-panel">
+        <div>
+          <h2>Seus apontamentos</h2>
+          <p id="issueEmpty">Nenhuma inconsistência registrada para esta tela.</p>
+        </div>
+        <div id="issueList" class="issue-list"></div>
+      </section>
+    </main>
+  </div>
+
+  <template id="moduleTemplate">
+    <section class="module-group">
+      <button class="module-button" type="button"></button>
+      <div class="screen-list"></div>
+    </section>
+  </template>
+
+  <script src="assets/legalos-screens.js?v=20260622-8"></script>
+  <script src="assets/audit-results.js?v=20260622-8"></script>
+  <script src="assets/antigravity-ux-findings.js?v=20260625-1"></script>
+  <script src="assets/app.js?v=20260625-3"></script>
+</body>
+</html>

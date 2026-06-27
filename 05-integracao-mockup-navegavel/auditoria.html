@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>LegalOS - Auditoria das telas</title>
+  <style>
+    :root { color-scheme: dark; --bg:#070d18; --panel:#101a2b; --line:rgba(148,163,184,.18); --ink:#f8fafc; --muted:#94a3b8; --gold:#d6a84f; --blue:#3b82f6; --danger:#ef4444; --warn:#f59e0b; --ok:#22c55e; font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif; }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--bg); color: var(--ink); }
+    header { position: sticky; top: 0; z-index: 2; background: rgba(7,13,24,.96); border-bottom: 1px solid var(--line); padding: 18px 22px; display: grid; gap: 12px; }
+    h1 { margin: 0; font-size: 24px; letter-spacing: 0; }
+    p { margin: 0; color: var(--muted); }
+    .toolbar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+    input, select, a.button { min-height: 40px; border-radius: 8px; border: 1px solid var(--line); background: #0b1220; color: var(--ink); padding: 0 12px; }
+    input { min-width: min(420px, 100%); flex: 1; }
+    a.button { display: inline-flex; align-items: center; text-decoration: none; background: var(--blue); border-color: var(--blue); font-weight: 700; }
+    main { padding: 18px 22px 32px; display: grid; gap: 16px; }
+    .cards { display: grid; grid-template-columns: repeat(6, minmax(110px, 1fr)); gap: 10px; }
+    .card { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 12px; }
+    .card strong { display: block; font-size: 24px; }
+    .card span { color: var(--muted); font-size: 12px; }
+    table { width: 100%; border-collapse: collapse; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+    th, td { border-bottom: 1px solid var(--line); padding: 10px; text-align: left; vertical-align: top; font-size: 13px; }
+    th { color: var(--muted); background: #0b1220; position: sticky; top: 129px; z-index: 1; }
+    tr:hover td { background: rgba(59,130,246,.08); }
+    .score { font-weight: 800; font-variant-numeric: tabular-nums; }
+    .Refazer { color: var(--danger); }
+    .Revisar-forte { color: var(--warn); }
+    .Revisar-fino { color: var(--gold); }
+    .Bom-para-revisao-manual { color: var(--ok); }
+    code { color: #bfdbfe; }
+    .issue { display: block; color: #cbd5e1; margin-bottom: 4px; }
+    @media (max-width: 900px) { .cards { grid-template-columns: repeat(2, 1fr); } th:nth-child(3), td:nth-child(3) { display:none; } }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>Auditoria das telas LegalOS</h1>
+      <p>Gerado em 2026-06-22T22:33:43.531Z. Use esta pagina como mapa rapido; o detalhamento completo esta em <code>06-auditoria-visual/RELATORIO_AUDITORIA_GERAL.md</code>.</p>
+    </div>
+    <div class="toolbar">
+      <input id="q" type="search" placeholder="Buscar numero, modulo, slug ou achado...">
+      <select id="verdict">
+        <option value="">Todos os vereditos</option>
+        <option>Refazer</option>
+        <option>Revisar forte</option>
+        <option>Revisar fino</option>
+        <option>Bom para revisao manual</option>
+      </select>
+      <a class="button" href="relatorio-analise.html">Relatório estruturado</a>
+      <a class="button" href="index.html">Voltar ao revisor</a>
+    </div>
+  </header>
+  <main>
+    <section class="cards" id="cards"></section>
+    <table>
+      <thead><tr><th>#</th><th>Tela</th><th>Modulo</th><th>Geral</th><th>Visual</th><th>Funcional</th><th>Veredito</th><th>Achados automaticos</th><th>Abrir</th></tr></thead>
+      <tbody id="rows"></tbody>
+    </table>
+  </main>
+  <script src="assets/audit-results.js"></script>
+  <script>
+    const data = window.LEGALOS_AUDIT_RESULTS;
+    const q = document.getElementById('q');
+    const verdict = document.getElementById('verdict');
+    const rows = document.getElementById('rows');
+    const cards = document.getElementById('cards');
+    const initialScreen = new URLSearchParams(location.search).get('screen');
+    function cls(value) { return String(value).replace(/\s+/g, '-'); }
+    function renderCards() {
+      const t = data.summary.totals;
+      cards.innerHTML = [
+        ['Telas', t.screens],
+        ['Geral', t.avgScore + '/100'],
+        ['Visual', t.avgVisualScore + '/100'],
+        ['Funcional', t.avgFunctionalScore + '/100'],
+        ['P1', t.p1Screens],
+        ['Bom', t.bom],
+        ['Revisar fino', t.revisarFino],
+        ['Revisar forte', t.revisarForte],
+        ['Refazer', t.refazer],
+      ].map(([label, value]) => '<article class="card"><strong>' + value + '</strong><span>' + label + '</span></article>').join('');
+    }
+    function renderRows() {
+      const query = q.value.trim().toLowerCase();
+      const wanted = verdict.value;
+      rows.innerHTML = data.results.filter((item) => {
+        const haystack = [item.number, item.title, item.module, item.slug, item.verdict, item.issues.map((i) => i.code + ' ' + i.message).join(' ')].join(' ').toLowerCase();
+        return (!query || haystack.includes(query)) && (!wanted || item.verdict === wanted);
+      }).map((item) => {
+        const issues = item.issues.slice(0, 5).map((issue) => '<span class="issue">' + issue.severity + ' ' + issue.category + '/' + issue.code + ': ' + issue.message + '</span>').join('') || 'Sem achados automaticos relevantes';
+        const href = 'index.html?screen=' + encodeURIComponent(item.slug);
+        return '<tr><td>' + String(item.number).padStart(3, '0') + '</td><td><strong>' + item.title + '</strong><br><code>' + item.slug + '</code></td><td>' + item.module + '</td><td class="score">' + item.score + '</td><td class="score">' + item.visualScore + '</td><td class="score">' + item.functionalScore + '</td><td class="' + cls(item.verdict) + '">' + item.verdict + '</td><td>' + issues + '</td><td><a href="' + href + '">Abrir</a></td></tr>';
+      }).join('');
+    }
+    q.addEventListener('input', renderRows);
+    verdict.addEventListener('change', renderRows);
+    if (initialScreen) q.value = initialScreen;
+    renderCards();
+    renderRows();
+  </script>
+</body>
+</html>
